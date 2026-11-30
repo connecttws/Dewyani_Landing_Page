@@ -61,18 +61,16 @@ export async function POST(request: Request) {
       );
     }
 
-    // 2. Authenticate with Google using Service Account
-    const auth = new google.auth.GoogleAuth({
-      credentials: {
-        client_email: clientEmail,
-        private_key: privateKey,
-      },
+    // 2. Authenticate with Google using Service Account JWT (avoids deprecated GoogleAuth credentials option)
+    const auth = new google.auth.JWT({
+      email: clientEmail,
+      key: privateKey,
       scopes: ['https://www.googleapis.com/auth/spreadsheets'],
     });
 
     const sheets = google.sheets({ version: 'v4', auth });
 
-    // 3. Append a new row to the Google Sheet
+    // 3. Prepare shared payloads
     const timestamp = new Date().toLocaleString('en-IN', {
       timeZone: 'Asia/Kolkata',
     });
@@ -82,7 +80,49 @@ export async function POST(request: Request) {
 
     const resolvedAge = age !== undefined && age !== null ? String(age).trim() : '';
 
-    await sheets.spreadsheets.values.append({
+    // 4. Dual Server-Side CRM Forwarding (runs independently so Sheets errors never block CRM capture)
+    const forwardToCRM = async (): Promise<{ ok: boolean; status?: number; error?: string }> => {
+      try {
+        const summaryParts = [
+          resolvedAge ? `Age: ${resolvedAge}` : null,
+          sessionDate?.trim() ? `Slot: ${sessionDate.trim()}` : null,
+          concernLabel !== '—' ? `Goal: ${concernLabel}` : null,
+          ticketId?.trim() ? `Ticket: ${ticketId.trim()}` : null,
+        ].filter(Boolean);
+
+        const crmRes = await fetch(CRM_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            landingPageKey: CRM_LANDING_PAGE_KEY,
+            name: resolvedName,
+            phone: phone?.trim() || undefined,
+            email: resolvedEmail,
+            message: summaryParts.join(' | ') || undefined,
+            formData: {
+              age: resolvedAge || undefined,
+              sessionDate: sessionDate?.trim() || undefined,
+              primaryConcern: concernLabel,
+              ticketId: ticketId?.trim() || undefined,
+            },
+            landingPageUrl: request.headers.get('referer') || undefined,
+          }),
+        });
+
+        if (!crmRes.ok) {
+          const crmErr = await crmRes.text().catch(() => '');
+          console.warn('[CRM Forward Warning]:', crmRes.status, crmErr);
+          return { ok: false, status: crmRes.status, error: crmErr };
+        }
+        return { ok: true, status: crmRes.status };
+      } catch (crmError) {
+        const errMsg = crmError instanceof Error ? crmError.message : 'Unknown CRM error';
+        console.warn('[CRM Forward Warning]:', errMsg);
+        return { ok: false, error: errMsg };
+      }
+    };
+
+    const appendToSheet = sheets.spreadsheets.values.append({
       spreadsheetId,
       range: process.env.GOOGLE_SHEET_RANGE || 'Sheet1!A:H',
       valueInputOption: 'USER_ENTERED',
@@ -102,43 +142,21 @@ export async function POST(request: Request) {
       },
     });
 
-    // 4. Dual Server-Side CRM Forwarding (guarantees lead capture even if ad-blockers are active)
-    try {
-      const summaryParts = [
-        resolvedAge ? `Age: ${resolvedAge}` : null,
-        sessionDate?.trim() ? `Slot: ${sessionDate.trim()}` : null,
-        concernLabel !== '—' ? `Goal: ${concernLabel}` : null,
-        ticketId?.trim() ? `Ticket: ${ticketId.trim()}` : null,
-      ].filter(Boolean);
+    const [sheetResult, crmResult] = await Promise.allSettled([appendToSheet, forwardToCRM()]);
 
-      const crmRes = await fetch(CRM_API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          landingPageKey: CRM_LANDING_PAGE_KEY,
-          name: resolvedName,
-          phone: phone?.trim() || undefined,
-          email: resolvedEmail,
-          message: summaryParts.join(' | ') || undefined,
-          formData: {
-            age: resolvedAge || undefined,
-            sessionDate: sessionDate?.trim() || undefined,
-            primaryConcern: concernLabel,
-            ticketId: ticketId?.trim() || undefined,
-          },
-          landingPageUrl: request.headers.get('referer') || undefined,
-        }),
-      });
-
-      if (!crmRes.ok) {
-        const crmErr = await crmRes.text().catch(() => '');
-        console.warn('[CRM Forward Warning]:', crmRes.status, crmErr);
-      }
-    } catch (crmError) {
-      console.warn('[CRM Forward Warning]:', crmError);
+    if (sheetResult.status === 'rejected') {
+      throw sheetResult.reason;
     }
 
-    return NextResponse.json({ success: true }, { status: 200 });
+    const crmOutcome =
+      crmResult.status === 'fulfilled'
+        ? crmResult.value
+        : { ok: false, error: 'CRM promise rejected' };
+
+    return NextResponse.json(
+      { success: true, crmForwarded: crmOutcome.ok, crmStatus: crmOutcome.status },
+      { status: 200 }
+    );
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unknown error';
     console.error('[Google Sheets API Error]:', message);
