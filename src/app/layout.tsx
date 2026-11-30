@@ -67,6 +67,8 @@ export default function RootLayout({
         </Script>
         <Script
           src="/crm-lead-tracker.js"
+          data-crm-key="bcl_pub_booclient-team_metabolic-leads-c34498"
+          data-api-url="https://clientcrmsystem.vercel.app/api/public/leads"
           strategy="afterInteractive"
         />
       </body>

@@ -1,6 +1,9 @@
 import { google } from 'googleapis';
 import { NextResponse } from 'next/server';
 
+const CRM_LANDING_PAGE_KEY = 'bcl_pub_booclient-team_metabolic-leads-c34498';
+const CRM_API_URL = 'https://clientcrmsystem.vercel.app/api/public/leads';
+
 const CONCERN_LABELS: Record<string, string> = {
   blood_sugar: 'Lowering High Fasting / Post-meal Blood Sugar',
   weight_management: 'Managing Stubborn Belly Fat & Weight',
@@ -17,6 +20,7 @@ export async function POST(request: Request) {
     const {
       fullName,
       name,
+      age,
       email,
       phone,
       sessionDate,
@@ -25,6 +29,7 @@ export async function POST(request: Request) {
     } = body as {
       fullName?: string;
       name?: string;
+      age?: string | number;
       email?: string;
       phone?: string;
       sessionDate?: string;
@@ -75,9 +80,11 @@ export async function POST(request: Request) {
       ? CONCERN_LABELS[primaryConcern] || primaryConcern
       : '—';
 
+    const resolvedAge = age !== undefined && age !== null ? String(age).trim() : '';
+
     await sheets.spreadsheets.values.append({
       spreadsheetId,
-      range: process.env.GOOGLE_SHEET_RANGE || 'Sheet1!A:G',
+      range: process.env.GOOGLE_SHEET_RANGE || 'Sheet1!A:H',
       valueInputOption: 'USER_ENTERED',
       requestBody: {
         values: [
@@ -89,10 +96,47 @@ export async function POST(request: Request) {
             sessionDate?.trim() || '—',
             concernLabel,
             ticketId?.trim() || '—',
+            resolvedAge || '—',
           ],
         ],
       },
     });
+
+    // 4. Dual Server-Side CRM Forwarding (guarantees lead capture even if ad-blockers are active)
+    try {
+      const summaryParts = [
+        resolvedAge ? `Age: ${resolvedAge}` : null,
+        sessionDate?.trim() ? `Slot: ${sessionDate.trim()}` : null,
+        concernLabel !== '—' ? `Goal: ${concernLabel}` : null,
+        ticketId?.trim() ? `Ticket: ${ticketId.trim()}` : null,
+      ].filter(Boolean);
+
+      const crmRes = await fetch(CRM_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          landingPageKey: CRM_LANDING_PAGE_KEY,
+          name: resolvedName,
+          phone: phone?.trim() || undefined,
+          email: resolvedEmail,
+          message: summaryParts.join(' | ') || undefined,
+          formData: {
+            age: resolvedAge || undefined,
+            sessionDate: sessionDate?.trim() || undefined,
+            primaryConcern: concernLabel,
+            ticketId: ticketId?.trim() || undefined,
+          },
+          landingPageUrl: request.headers.get('referer') || undefined,
+        }),
+      });
+
+      if (!crmRes.ok) {
+        const crmErr = await crmRes.text().catch(() => '');
+        console.warn('[CRM Forward Warning]:', crmRes.status, crmErr);
+      }
+    } catch (crmError) {
+      console.warn('[CRM Forward Warning]:', crmError);
+    }
 
     return NextResponse.json({ success: true }, { status: 200 });
   } catch (error) {

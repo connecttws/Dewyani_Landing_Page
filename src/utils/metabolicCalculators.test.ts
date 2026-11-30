@@ -34,6 +34,7 @@ test('calculateMetabolicRisk returns Low for healthy baseline', () => {
 test('validateBookingForm validates correctly', () => {
   const invalid = validateBookingForm({
     fullName: '',
+    age: '',
     email: 'invalid-email',
     phone: '123',
     sessionDate: '',
@@ -42,15 +43,17 @@ test('validateBookingForm validates correctly', () => {
 
   assert.equal(invalid.valid, false);
   assert.equal(typeof invalid.errors.fullName, 'string');
+  assert.equal(typeof invalid.errors.age, 'string');
   assert.equal(typeof invalid.errors.email, 'string');
   assert.equal(typeof invalid.errors.phone, 'string');
   assert.equal(typeof invalid.errors.sessionDate, 'string');
 
   const valid = validateBookingForm({
     fullName: 'Rahul Sharma',
+    age: '38',
     email: 'rahul.sharma@example.com',
     phone: '+91 98765 43210',
-    sessionDate: 'Sunday, 7:00 PM IST',
+    sessionDate: 'Thursday, 3 December, 7:00 PM – 8:30 PM IST',
     primaryConcern: 'blood_sugar',
   });
 

@@ -85,6 +85,7 @@ export function calculateMetabolicRisk(answers: AssessmentAnswers): AssessmentRe
 
 export interface BookingFormData {
   fullName: string;
+  age: string;
   email: string;
   phone: string;
   sessionDate: string;
@@ -96,6 +97,11 @@ export function validateBookingForm(data: BookingFormData): { valid: boolean; er
 
   if (!data.fullName || data.fullName.trim().length < 2) {
     errors.fullName = 'Please enter your full name (at least 2 characters)';
+  }
+
+  const parsedAge = Number(data.age?.trim());
+  if (!data.age || !Number.isInteger(parsedAge) || parsedAge < 1 || parsedAge > 120) {
+    errors.age = 'Please enter a valid age (1–120)';
   }
 
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

@@ -15,9 +15,10 @@ export const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose }) =
 
   const [formData, setFormData] = useState<BookingFormData>({
     fullName: '',
+    age: '',
     email: '',
     phone: '',
-    sessionDate: 'Wednesday, 3 December, 7:00 PM – 8:30 PM IST',
+    sessionDate: 'Thursday, 3 December, 7:00 PM – 8:30 PM IST',
     primaryConcern: 'blood_sugar',
   });
 
@@ -47,6 +48,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose }) =
         'dewyani_registration',
         JSON.stringify({
           fullName: formData.fullName,
+          age: formData.age,
           email: formData.email,
           phone: formData.phone,
           sessionDate: formData.sessionDate,
@@ -135,21 +137,49 @@ export const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose }) =
 
           {/* Registration Form */}
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
-                Full Name *
-              </label>
-              <input
-                type="text"
-                name="name"
-                id="name"
-                required
-                placeholder="e.g. Ramesh Kulkarni"
-                value={formData.fullName}
-                onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                className="w-full bg-sky-50/50 border border-sky-200 focus:border-sky-500 rounded-xl py-2.5 px-3.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none"
-              />
-              {errors.fullName && <p className="text-xs text-rose-600 mt-1">{errors.fullName}</p>}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="sm:col-span-2">
+                <label
+                  htmlFor="name"
+                  className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1"
+                >
+                  Full Name *
+                </label>
+                <input
+                  type="text"
+                  name="name"
+                  id="name"
+                  required
+                  placeholder="e.g. Ramesh Kulkarni"
+                  value={formData.fullName}
+                  onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
+                  className="w-full bg-sky-50/50 border border-sky-200 focus:border-sky-500 rounded-xl py-2.5 px-3.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none"
+                />
+                {errors.fullName && <p className="text-xs text-rose-600 mt-1">{errors.fullName}</p>}
+              </div>
+
+              <div>
+                <label
+                  htmlFor="age"
+                  className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1"
+                >
+                  Age *
+                </label>
+                <input
+                  type="number"
+                  name="age"
+                  id="age"
+                  required
+                  min={1}
+                  max={120}
+                  inputMode="numeric"
+                  placeholder="e.g. 38"
+                  value={formData.age}
+                  onChange={(e) => setFormData({ ...formData, age: e.target.value })}
+                  className="w-full bg-sky-50/50 border border-sky-200 focus:border-sky-500 rounded-xl py-2.5 px-3.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none"
+                />
+                {errors.age && <p className="text-xs text-rose-600 mt-1">{errors.age}</p>}
+              </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -189,23 +219,33 @@ export const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose }) =
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+              <label
+                htmlFor="sessionDate"
+                className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1"
+              >
                 Select Webinar Slot *
               </label>
               <select
+                id="sessionDate"
+                name="sessionDate"
                 value={formData.sessionDate}
                 onChange={(e) => setFormData({ ...formData, sessionDate: e.target.value })}
                 className="w-full bg-sky-50/50 border border-sky-200 focus:border-sky-500 rounded-xl py-2.5 px-3.5 text-sm text-slate-900 focus:outline-none"
               >
-                <option value="Wednesday, 3 December, 7:00 PM – 8:30 PM IST">Wednesday, 3 December, 7:00 PM – 8:30 PM IST</option>
+                <option value="Thursday, 3 December, 7:00 PM – 8:30 PM IST">Thursday, 3 December, 7:00 PM – 8:30 PM IST</option>
               </select>
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+              <label
+                htmlFor="primaryConcern"
+                className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1"
+              >
                 Primary Health Goal
               </label>
               <select
+                id="primaryConcern"
+                name="primaryConcern"
                 value={formData.primaryConcern}
                 onChange={(e) => setFormData({ ...formData, primaryConcern: e.target.value })}
                 className="w-full bg-sky-50/50 border border-sky-200 focus:border-sky-500 rounded-xl py-2.5 px-3.5 text-sm text-slate-900 focus:outline-none"
