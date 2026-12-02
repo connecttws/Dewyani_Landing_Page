@@ -122,27 +122,43 @@ export async function POST(request: Request) {
       }
     };
 
-    const appendToSheet = sheets.spreadsheets.values.append({
-      spreadsheetId,
-      range: process.env.GOOGLE_SHEET_RANGE || 'Sheet1!A:H',
-      valueInputOption: 'USER_ENTERED',
-      requestBody: {
-        values: [
-          [
-            timestamp,
-            resolvedName,
-            resolvedEmail,
-            phone?.trim() || '—',
-            sessionDate?.trim() || '—',
-            concernLabel,
-            ticketId?.trim() || '—',
-            resolvedAge || '—',
-          ],
+    const appendToSheetWithRetry = async (maxAttempts = 3) => {
+      const rowValues = [
+        [
+          timestamp,
+          resolvedName,
+          resolvedEmail,
+          phone?.trim() || '—',
+          sessionDate?.trim() || '—',
+          concernLabel,
+          ticketId?.trim() || '—',
+          resolvedAge || '—',
         ],
-      },
-    });
+      ];
 
-    const [sheetResult, crmResult] = await Promise.allSettled([appendToSheet, forwardToCRM()]);
+      let lastErr: unknown;
+      for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        try {
+          return await sheets.spreadsheets.values.append({
+            spreadsheetId,
+            range: process.env.GOOGLE_SHEET_RANGE || 'Sheet1!A:H',
+            valueInputOption: 'RAW',
+            requestBody: { values: rowValues },
+          });
+        } catch (err) {
+          lastErr = err;
+          if (attempt < maxAttempts) {
+            await new Promise((resolve) => setTimeout(resolve, attempt * 300));
+          }
+        }
+      }
+      throw lastErr;
+    };
+
+    const [sheetResult, crmResult] = await Promise.allSettled([
+      appendToSheetWithRetry(),
+      forwardToCRM(),
+    ]);
 
     if (sheetResult.status === 'rejected') {
       throw sheetResult.reason;

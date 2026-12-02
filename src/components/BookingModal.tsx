@@ -28,11 +28,26 @@ export const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose }) =
 
   if (!isOpen) return null;
 
+  const updateField = (field: keyof BookingFormData, value: string) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
+    if (errors[field]) {
+      setErrors((prev) => {
+        const next = { ...prev };
+        delete next[field];
+        return next;
+      });
+    }
+    if (submitError) {
+      setSubmitError('');
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const validation = validateBookingForm(formData);
     if (!validation.valid) {
       setErrors(validation.errors);
+      setSubmitError('Please fill in all required fields highlighted above.');
       return;
     }
 
@@ -63,6 +78,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose }) =
         fetch('/api/contact', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
+          keepalive: true,
           body: JSON.stringify({
             ...formData,
             ticketId: pass.ticketId,
@@ -136,7 +152,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose }) =
           </div>
 
           {/* Registration Form */}
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} noValidate className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="sm:col-span-2">
                 <label
@@ -150,12 +166,21 @@ export const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose }) =
                   name="name"
                   id="name"
                   required
+                  aria-invalid={Boolean(errors.fullName)}
                   placeholder="e.g. Ramesh Kulkarni"
                   value={formData.fullName}
-                  onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                  className="w-full bg-sky-50/50 border border-sky-200 focus:border-sky-500 rounded-xl py-2.5 px-3.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none"
+                  onChange={(e) => updateField('fullName', e.target.value)}
+                  className={`w-full border rounded-xl py-2.5 px-3.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none ${
+                    errors.fullName
+                      ? 'bg-rose-50/50 border-rose-400 focus:border-rose-500'
+                      : 'bg-sky-50/50 border-sky-200 focus:border-sky-500'
+                  }`}
                 />
-                {errors.fullName && <p className="text-xs text-rose-600 mt-1">{errors.fullName}</p>}
+                {errors.fullName && (
+                  <p role="alert" className="text-xs font-medium text-rose-600 mt-1">
+                    {errors.fullName}
+                  </p>
+                )}
               </div>
 
               <div>
@@ -173,18 +198,30 @@ export const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose }) =
                   min={1}
                   max={120}
                   inputMode="numeric"
+                  aria-invalid={Boolean(errors.age)}
                   placeholder="e.g. 38"
                   value={formData.age}
-                  onChange={(e) => setFormData({ ...formData, age: e.target.value })}
-                  className="w-full bg-sky-50/50 border border-sky-200 focus:border-sky-500 rounded-xl py-2.5 px-3.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none"
+                  onChange={(e) => updateField('age', e.target.value)}
+                  className={`w-full border rounded-xl py-2.5 px-3.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none ${
+                    errors.age
+                      ? 'bg-rose-50/50 border-rose-400 focus:border-rose-500'
+                      : 'bg-sky-50/50 border-sky-200 focus:border-sky-500'
+                  }`}
                 />
-                {errors.age && <p className="text-xs text-rose-600 mt-1">{errors.age}</p>}
+                {errors.age && (
+                  <p role="alert" className="text-xs font-medium text-rose-600 mt-1">
+                    {errors.age}
+                  </p>
+                )}
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                <label
+                  htmlFor="email"
+                  className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1"
+                >
                   Email Address *
                 </label>
                 <input
@@ -192,16 +229,28 @@ export const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose }) =
                   name="email"
                   id="email"
                   required
+                  aria-invalid={Boolean(errors.email)}
                   placeholder="name@email.com"
                   value={formData.email}
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  className="w-full bg-sky-50/50 border border-sky-200 focus:border-sky-500 rounded-xl py-2.5 px-3.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none"
+                  onChange={(e) => updateField('email', e.target.value)}
+                  className={`w-full border rounded-xl py-2.5 px-3.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none ${
+                    errors.email
+                      ? 'bg-rose-50/50 border-rose-400 focus:border-rose-500'
+                      : 'bg-sky-50/50 border-sky-200 focus:border-sky-500'
+                  }`}
                 />
-                {errors.email && <p className="text-xs text-rose-600 mt-1">{errors.email}</p>}
+                {errors.email && (
+                  <p role="alert" className="text-xs font-medium text-rose-600 mt-1">
+                    {errors.email}
+                  </p>
+                )}
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                <label
+                  htmlFor="phone"
+                  className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1"
+                >
                   WhatsApp Number *
                 </label>
                 <input
@@ -209,12 +258,21 @@ export const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose }) =
                   name="phone"
                   id="phone"
                   required
+                  aria-invalid={Boolean(errors.phone)}
                   placeholder="98765 43210"
                   value={formData.phone}
-                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                  className="w-full bg-sky-50/50 border border-sky-200 focus:border-sky-500 rounded-xl py-2.5 px-3.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none"
+                  onChange={(e) => updateField('phone', e.target.value)}
+                  className={`w-full border rounded-xl py-2.5 px-3.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none ${
+                    errors.phone
+                      ? 'bg-rose-50/50 border-rose-400 focus:border-rose-500'
+                      : 'bg-sky-50/50 border-sky-200 focus:border-sky-500'
+                  }`}
                 />
-                {errors.phone && <p className="text-xs text-rose-600 mt-1">{errors.phone}</p>}
+                {errors.phone && (
+                  <p role="alert" className="text-xs font-medium text-rose-600 mt-1">
+                    {errors.phone}
+                  </p>
+                )}
               </div>
             </div>
 

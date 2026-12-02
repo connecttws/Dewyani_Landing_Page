@@ -96,26 +96,26 @@ export function validateBookingForm(data: BookingFormData): { valid: boolean; er
   const errors: Record<string, string> = {};
 
   if (!data.fullName || data.fullName.trim().length < 2) {
-    errors.fullName = 'Please enter your full name (at least 2 characters)';
+    errors.fullName = 'This field is required — enter your full name (min 2 characters)';
   }
 
   const parsedAge = Number(data.age?.trim());
   if (!data.age || !Number.isInteger(parsedAge) || parsedAge < 1 || parsedAge > 120) {
-    errors.age = 'Please enter a valid age (1–120)';
+    errors.age = 'This field is required — enter a valid age (1–120)';
   }
 
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   if (!data.email || !emailRegex.test(data.email.trim())) {
-    errors.email = 'Please provide a valid email address';
+    errors.email = 'This field is required — enter a valid email address';
   }
 
   const cleanPhone = data.phone.replace(/[\s\-\(\)\+]/g, '');
   if (!cleanPhone || cleanPhone.length < 9) {
-    errors.phone = 'Please provide a valid phone number (at least 9 digits)';
+    errors.phone = 'This field is required — enter a valid WhatsApp number (min 9 digits)';
   }
 
   if (!data.sessionDate) {
-    errors.sessionDate = 'Please select a preferred webinar slot';
+    errors.sessionDate = 'This field is required — select a webinar slot';
   }
 
   return {

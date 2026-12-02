@@ -200,12 +200,15 @@
 
   // 6. Transmit to CRM
   let lastSubmit = 0;
+  let lastPayloadSignature = '';
   function submitLead(lead) {
-    const now = Date.now();
-    if (now - lastSubmit < 2000) return;
-    lastSubmit = now;
-
     if (!lead.phone && !lead.email) return;
+
+    const now = Date.now();
+    const signature = JSON.stringify([lead.name, lead.phone || '', lead.email || '', lead.formData || {}]);
+    if (signature === lastPayloadSignature && now - lastSubmit < 2000) return;
+    lastSubmit = now;
+    lastPayloadSignature = signature;
 
     let utm = attribution;
     try {
