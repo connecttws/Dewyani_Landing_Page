@@ -37,7 +37,7 @@ export const StickyBottomBar: React.FC<StickyBottomBarProps> = ({ onOpenBooking 
                 Mastering Diabetes with Dt. Devyani Arbat
               </span>
               <span className="hidden md:inline-flex items-center gap-1 text-[11px] font-bold text-slate-900 bg-amber-400 px-2.5 py-0.5 rounded-full shadow-2xs">
-                <Clock className="w-3 h-3 text-slate-950" /> 3 December, 7 PM IST
+                <Clock className="w-3 h-3 text-slate-950" /> 13 December, 7 PM IST
               </span>
             </div>
             <p className="text-[11px] text-slate-500 hidden sm:block">

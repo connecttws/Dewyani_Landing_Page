@@ -143,7 +143,7 @@ export const CurriculumSection: React.FC<CurriculumSectionProps> = ({ onOpenBook
               <ArrowRight className="w-5 h-5" />
             </button>
             <p className="text-xs text-slate-600 mt-2 font-semibold">
-              Join Dt. Devyani Arbat live on 3 December • Limited seats available
+              Join Dt. Devyani Arbat live on 13 December • Limited seats available
             </p>
           </div>
         </div>

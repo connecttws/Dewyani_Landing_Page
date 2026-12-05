@@ -50,7 +50,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenBooking }) => {
           {/* Micro details */}
           <div className="mt-3 flex items-center justify-center gap-3 sm:gap-4 text-xs text-slate-600 font-semibold">
             <span className="flex items-center gap-1">
-              <Clock className="w-3.5 h-3.5 text-[#0A2540]" /> 3 December, 7:00 PM IST
+              <Clock className="w-3.5 h-3.5 text-[#0A2540]" /> 13 December, 7:00 PM IST
             </span>
             <span>•</span>
             <span className="flex items-center gap-1">

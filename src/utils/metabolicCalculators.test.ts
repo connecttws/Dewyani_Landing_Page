@@ -53,7 +53,7 @@ test('validateBookingForm validates correctly', () => {
     age: '38',
     email: 'rahul.sharma@example.com',
     phone: '+91 98765 43210',
-    sessionDate: 'Thursday, 3 December, 7:00 PM – 8:30 PM IST',
+    sessionDate: 'Sunday, 13 December, 7:00 PM – 8:30 PM IST',
     primaryConcern: 'blood_sugar',
   });
 

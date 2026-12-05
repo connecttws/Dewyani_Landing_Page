@@ -26,7 +26,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenBooking }) => {
 
             <span className="inline-flex items-center gap-1.5 bg-amber-400 text-slate-950 font-black px-3 py-1 rounded-full text-xs sm:text-sm shadow-sm shrink-0">
               <Calendar className="w-3.5 h-3.5 text-slate-950 shrink-0" />
-              <span>3 December, 7:00 PM IST</span>
+              <span>13 December, 7:00 PM IST</span>
             </span>
           </div>
 

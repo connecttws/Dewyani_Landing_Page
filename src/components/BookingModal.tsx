@@ -18,7 +18,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose }) =
     age: '',
     email: '',
     phone: '',
-    sessionDate: 'Thursday, 3 December, 7:00 PM – 8:30 PM IST',
+    sessionDate: 'Sunday, 13 December, 7:00 PM – 8:30 PM IST',
     primaryConcern: 'blood_sugar',
   });
 
@@ -290,7 +290,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose }) =
                 onChange={(e) => setFormData({ ...formData, sessionDate: e.target.value })}
                 className="w-full bg-sky-50/50 border border-sky-200 focus:border-sky-500 rounded-xl py-2.5 px-3.5 text-sm text-slate-900 focus:outline-none"
               >
-                <option value="Thursday, 3 December, 7:00 PM – 8:30 PM IST">Thursday, 3 December, 7:00 PM – 8:30 PM IST</option>
+                <option value="Sunday, 13 December, 7:00 PM – 8:30 PM IST">Sunday, 13 December, 7:00 PM – 8:30 PM IST</option>
               </select>
             </div>
 
